@@ -1,4 +1,5 @@
 import { XMLParser } from 'fast-xml-parser'
+import fetch from 'node-fetch'
 
 export type ConvergeAuthorizeRequest = {
   accountId: string

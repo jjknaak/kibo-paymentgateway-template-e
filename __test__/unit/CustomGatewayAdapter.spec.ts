@@ -3,8 +3,9 @@ import { mockAdapterContext } from '../../__mocks__/AdapterContext'
 import { mockLoggerFactory } from '../../__mocks__/LoggerFactory'
 import { GatewayAuthorizeResponse } from '@kibocommerce/kibo-paymentgateway-hosting'
 import { ConvergeClient } from '../../src/ConvergeClient'
+import config from '../../src/Config'
 const createAdapter = (context = {}, logger = mockLoggerFactory()) =>
-  new CustomGatewayAdapter(context, logger)
+  new CustomGatewayAdapter(context, logger, config.get('settings'))
 
 describe('Kibo Payment Gateway - Custom Gateway Adapter', () => {
   it('should create custom gateway adapter', () => {
@@ -13,6 +14,11 @@ describe('Kibo Payment Gateway - Custom Gateway Adapter', () => {
   })
 
   it('should call custom gateway adapter method - authorize', async () => {
+    const accountId = config.get('settings.accountId')
+    const userId = config.get('settings.userId')
+    const pin = config.get('settings.pin')
+    const endpoint = config.get('settings.endpoint')
+
     const mockConvergeAuthorize = jest
       .spyOn(ConvergeClient.prototype, 'authorize')
       .mockResolvedValue({
