@@ -21,6 +21,8 @@ import type {
 import { SessionRequest } from '@kibocommerce/kibo-paymentgateway-hosting/dist/types/models/SessionRequest'
 import { SessionResponse } from '@kibocommerce/kibo-paymentgateway-hosting/dist/types/models/SessionResponse'
 import type { CustomAdapterSettings } from './types'
+import { ConvergeClient } from './ConvergeClient'
+import config from './Config'
 export class CustomGatewayAdapter implements PaymentGatwayAdapter {
   context: AdapterContext
   logger: Logger
@@ -31,13 +33,48 @@ export class CustomGatewayAdapter implements PaymentGatwayAdapter {
     this.settings = settings
   }
   async authorize(request: GatewayAuthorizationRequest): Promise<GatewayAuthorizeResponse> {
-    //   this.logger.info('info message');
-    //   example response
-    //   return {
-    //     authCode: "CAPTURED",
-    //     responseCode: "food",
-    //     responseText : "Captured via CustomGatewayAdapter"
-    //   };
+    //  this.logger.info(`Authorization request received for amount: ${request.amount}`)
+
+    if (!request.amount) {
+      throw new Error('Authorization amount is required.')
+    }
+
+    if (!request.card?.numberPart) {
+      throw new Error('Card number is required.')
+    }
+
+    if (!request.card.expireMonth || !request.card.expireYear) {
+      throw new Error('Card expiration date is required.')
+    }
+
+    const accountId = config.get('settings.accountId')
+    const userId = config.get('settings.userId')
+    const pin = config.get('settings.pin')
+    const endpoint = config.get('settings.endpoint')
+
+    const expMonth = request.card.expireMonth.toString().padStart(2, '0')
+    const expYear = request.card.expireYear.toString().slice(-2)
+    const expDate = `${expMonth}${expYear}`
+
+    const client = new ConvergeClient(endpoint)
+
+    const convergeResponse = await client.authorize({
+      accountId,
+      userId,
+      pin,
+      amount: request.amount,
+      cardNumber: request.card.numberPart,
+      expDate,
+      cvv: request.card.cvv ?? undefined,
+    })
+
+    return {
+      authCode: convergeResponse.approvalCode ?? null,
+      transactionId: convergeResponse.transactionId ?? null,
+      responseText: convergeResponse.resultMessage ?? null,
+      responseCode: convergeResponse.result ?? null,
+      isDeclined: convergeResponse.result !== '0',
+    }
     throw new Error('Method not implemented.')
   }
   async authorizeWithToken(

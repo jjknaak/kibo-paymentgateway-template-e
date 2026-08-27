@@ -37,6 +37,7 @@
   },
   "dependencies": {
     "@kibocommerce/kibo-paymentgateway-hosting": "^0.2.0",
-    "convict": "^6.2.1"
+    "convict": "^6.2.1",
+    "fast-xml-parser": "^5.11.1"
   }
 }

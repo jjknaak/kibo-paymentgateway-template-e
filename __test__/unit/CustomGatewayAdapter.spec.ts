@@ -2,6 +2,7 @@ import { CustomGatewayAdapter } from '../../src/CustomGatewayAdapter'
 import { mockAdapterContext } from '../../__mocks__/AdapterContext'
 import { mockLoggerFactory } from '../../__mocks__/LoggerFactory'
 import { GatewayAuthorizeResponse } from '@kibocommerce/kibo-paymentgateway-hosting'
+import { ConvergeClient } from '../../src/ConvergeClient'
 const createAdapter = (context = {}, logger = mockLoggerFactory()) =>
   new CustomGatewayAdapter(context, logger)
 
@@ -12,13 +13,48 @@ describe('Kibo Payment Gateway - Custom Gateway Adapter', () => {
   })
 
   it('should call custom gateway adapter method - authorize', async () => {
-    const mockRequest = {}
-    const mockResponse = {}
+    const mockConvergeAuthorize = jest
+      .spyOn(ConvergeClient.prototype, 'authorize')
+      .mockResolvedValue({
+        result: '0',
+        resultMessage: 'APPROVAL',
+        transactionId: 'TEST-TRANSACTION-ID',
+        approvalCode: 'ABC123',
+      })
+
+    const mockRequest = {
+      amount: 100,
+      card: {
+        numberPart: '4111111111111111',
+        cvv: '123',
+        expireMonth: 12,
+        expireYear: 2030,
+        cardHolderName: 'Test Customer',
+      },
+    }
+
     const adapter = createAdapter(mockAdapterContext)
-    await expect(adapter.authorize(mockRequest)).rejects.toThrow()
-    //const ret = await adapter.authorize(mockRequest)
-    //expect(ret).not.toBeNull()
-    //add more assertions
+
+    const response = await adapter.authorize(mockRequest)
+
+    expect(mockConvergeAuthorize).toHaveBeenCalledTimes(1)
+
+    expect(mockConvergeAuthorize).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amount: 100,
+        cardNumber: '4111111111111111',
+        expDate: '1230',
+        cvv: '123',
+      })
+    )
+
+    expect(response).toEqual({
+      authCode: 'ABC123',
+      transactionId: 'TEST-TRANSACTION-ID',
+      responseText: 'APPROVAL',
+      responseCode: '0',
+      isDeclined: false,
+    })
   })
 
   it('should call custom gateway adapter method - authorizeWithToken', async () => {

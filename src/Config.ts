@@ -3,14 +3,30 @@ import convict from 'convict'
 const config = convict({
   env: {
     doc: 'The application environment.',
-    format: ['production', 'sandbox', 'development'],
+    format: ['production', 'sandbox', 'development', 'test'],
     default: 'sandbox',
     env: 'NODE_ENV',
   },
   settings: {
-    apiBasePath: {
-      doc: 'Example payment gateway setting',
+    accountId: {
+      doc: 'Converge account ID',
+      format: String,
       default: '',
+    },
+    userId: {
+      doc: 'Converge user ID',
+      format: String,
+      default: '',
+    },
+    pin: {
+      doc: 'Converge PIN',
+      format: String,
+      default: '',
+    },
+    endpoint: {
+      doc: 'Converge API endpoint',
+      format: String,
+      default: 'https://api.demo.convergepay.com/VirtualMerchantDemo/processxml.do',
     },
   },
 })

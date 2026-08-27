@@ -1,5 +1,8 @@
 {
   "settings": {
-    "apiBasePath": ""
+    "accountId": "0022957",
+    "userId": "apiuser",
+    "pin": "HFG953BY5KOD6DU8BXA9OSL7QUWO1R0QCFZN8TWJ317CUKOCD8JYMLN8ADX7UCPI",
+    "endpoint": "https://api.demo.convergepay.com/VirtualMerchantDemo/processxml.do"
   }
 }
