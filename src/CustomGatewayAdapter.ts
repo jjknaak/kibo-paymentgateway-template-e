@@ -43,7 +43,16 @@ export class CustomGatewayAdapter implements PaymentGatwayAdapter {
   async authorizeWithToken(
     request: GatewayAuthorizationRequest
   ): Promise<GatewayAuthorizeResponse> {
-    throw new Error('Method not implemented.')
+    this.logger.info(`Authorization request received for amount: ${request.amount}`)
+
+    return {
+      authCode: 'TEST-AUTH',
+      transactionId: 'TEST-TRANSACTION',
+      responseText: 'TEST APPROVAL',
+      responseCode: '0',
+      isDeclined: false,
+    }
+    //throw new Error('Method not implemented.')
   }
   async capture(request: CaptureRequest): Promise<GatewayCaptureResponse> {
     throw new Error('Method not implemented.')

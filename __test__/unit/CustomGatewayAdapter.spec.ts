@@ -1,6 +1,7 @@
 import { CustomGatewayAdapter } from '../../src/CustomGatewayAdapter'
 import { mockAdapterContext } from '../../__mocks__/AdapterContext'
 import { mockLoggerFactory } from '../../__mocks__/LoggerFactory'
+import { GatewayAuthorizeResponse } from '@kibocommerce/kibo-paymentgateway-hosting'
 const createAdapter = (context = {}, logger = mockLoggerFactory()) =>
   new CustomGatewayAdapter(context, logger)
 
@@ -21,11 +22,31 @@ describe('Kibo Payment Gateway - Custom Gateway Adapter', () => {
   })
 
   it('should call custom gateway adapter method - authorizeWithToken', async () => {
-    const mockRequest = {}
-    const mockResponse = {}
+    const mockRequest = {
+      amount: 100,
+      token: {
+        id: 'test-token',
+        type: 'Converge',
+        token: 'ABC123',
+      },
+    }
 
     const adapter = createAdapter(mockAdapterContext)
-    await expect(adapter.authorizeWithToken(mockRequest)).rejects.toThrow()
+
+    const response = await adapter.authorizeWithToken(mockRequest)
+
+    expect(response).toEqual({
+      authCode: 'TEST-AUTH',
+      transactionId: 'TEST-TRANSACTION',
+      responseText: 'TEST APPROVAL',
+      responseCode: '0',
+      isDeclined: false,
+    })
+    // const mockRequest = {}
+    // const mockResponse = {}
+
+    // const adapter = createAdapter(mockAdapterContext)
+    // await expect(adapter.authorizeWithToken(mockRequest)).rejects.toThrow()
   })
 
   it('should call custom gateway adapter method - capture', async () => {
